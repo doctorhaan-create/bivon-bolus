@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bivon 볼루스 연습</title>
+<meta name="claude:search" content="탄산수소나트륨(bivon) 볼루스 용량과 투여 판단을 연습하는 의료진 교육용 시뮬레이터. 가상 사례에서 앰플 수, 환기, 칼슘·인슐린·베타작용제·투석을 고르면 다음 ABGA와 pH 그래프가 나오고, 마지막에 기준 전략과 비교한다. 계산 문제 연습 탭이 따로 있다. 붉은 머리띠와 유리 앰플 트레이가 있는 흰 화면. Sodium bicarbonate dosing trainer, acid-base simulator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#190d11);--ink:light-dark(#22090f,#fbeef0);--soft:light-dark(#6d4a52,#cfabb2);--red:#a80f2c;--pink:light-dark(#fde9ec,#33141c);--line:light-dark(#e3c3c9,#5b2c37);--blue:light-dark(#1b3fa8,#9db8ff);--glass:light-dark(#d5e4ff,#26355f);--act:light-dark(#a80f2c,#ff8a9d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.in{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--red);color:#fff;padding-block:20px 0}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;margin:0 0 8px}h2{font-size:21px;line-height:1.3;margin:0 0 8px}h3{font-size:16px;margin:0 0 6px}p{margin:0 0 10px;max-width:68ch}
+header p{font-size:15px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:6px 14px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tabs{display:flex;gap:4px}.tabs button{border:0;border-radius:6px 6px 0 0;background:transparent;color:#fff;font-weight:500}.tabs [aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+[hidden]{display:none!important}
+main{padding-block:20px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:18px}.bar label{font-size:14px;color:var(--soft);display:grid;gap:3px}.bar select{max-width:100%}#amp{width:96px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+.abg{background:var(--pink);padding:16px;border-radius:8px}.abg dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;margin:0}.abg dt{font-size:13px;color:var(--soft)}.abg dd{margin:0;font-size:20px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.abg .big{grid-column:1/-1}.abg .big dd{font-size:46px;line-height:1}
+.bad{color:var(--act)}small{font-size:13px;font-weight:400;color:var(--soft)}
+.tray{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;background:var(--glass);border-radius:8px;padding:12px 8px 6px}
+.tray button{border:0;background:none;padding:0;min-height:0;display:grid;justify-items:center;font-size:14px}.tray svg{width:100%;max-width:46px;height:auto;display:block}
+.tray .gl{fill:var(--bg);stroke:var(--blue);stroke-width:2}.tray .lq{fill:none}.tray .on .lq{fill:var(--blue);opacity:.55}.tray .on{font-weight:700}
+.dose{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 14px}.dose b{font-size:22px}
+fieldset{border:0;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:500;margin-bottom:4px;padding:0}
+.ch{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}.ch input{min-height:0;width:18px;height:18px;margin:0;accent-color:var(--red)}.ch:has(:checked){background:var(--pink);border-color:var(--act)}.ch:has(:disabled){opacity:.5}
+.go{background:var(--red);color:#fff;border-color:var(--red);font-weight:700;padding-inline:22px}
+#plot{width:100%;height:250px;display:block}section{margin-top:28px}
+#log{list-style:none;margin:0;padding:0}#log li{border-top:1px solid var(--line);padding:12px 0}#log ul{margin:4px 0 0;padding-left:20px}
+.end{background:var(--pink);padding:18px;border-radius:8px}.nums{display:flex;flex-wrap:wrap;gap:10px 34px;margin:6px 0 12px}.nums b{display:block;font-size:30px;line-height:1.1}
+details{margin:10px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:var(--blue)}
+.q{display:grid;gap:14px}.q label{display:grid;gap:4px;max-width:420px}.q input[type=number]{width:140px}.res{font-size:15px}
+footer{border-top:1px solid var(--line);padding-block:18px 32px;font-size:14px;color:var(--soft)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in"><h1>Bivon 볼루스 연습</h1><p>교육용 가상 사례. 실제 환자의 투여량을 정하는 데 쓰지 마세요.</p>
+<div class="tabs" role="tablist"><button role="tab" id="t1" aria-controls="sim" aria-selected="true">소생 연습</button><button role="tab" id="t2" aria-controls="drill" aria-selected="false">계산 연습</button></div></div></header>
+<main class="in">
+<div class="bar"><label id="cl">사례<select id="cs"></select></label><label>앰플당 mEq<input id="amp" type="number" min="5" max="100" value="20" inputmode="decimal"></label><button id="re">처음부터</button></div>
+<div id="sim" role="tabpanel" aria-labelledby="t1">
+<h2 id="ti"></h2><p id="st"></p>
+<div class="two"><div class="abg" aria-live="polite"><h3 id="tm"></h3><dl id="ab"></dl></div>
+<div id="act"><h3>bivon 몇 앰플을 줄까?</h3><div class="tray" id="tr"></div>
+<div class="dose"><b id="ds"></b><button id="zero">0앰플로</button></div>
+<fieldset id="vf"><legend>환기</legend><label class="ch"><input type="radio" name="v" value="1">올리기</label><label class="ch"><input type="radio" name="v" value="0" checked>유지</label><label class="ch"><input type="radio" name="v" value="-1">줄이기</label></fieldset>
+<fieldset><legend>같이 줄 것</legend><label class="ch"><input type="checkbox" id="ca">칼슘 (다른 라인)</label><label class="ch"><input type="checkbox" id="kc"><span id="kl">KCl 보충</span></label><label class="ch" id="bw"><input type="checkbox" id="bt">살부타몰 네불라이저</label><label class="ch" id="hw"><input type="checkbox" id="hd">투석 요청</label></fieldset><p id="hs"><small></small></p>
+<button class="go" id="go">처치하고 다음 ABGA 보기</button> <button id="un">한 단계 되돌리기</button>
+<details><summary>계산 힌트</summary><div id="hi"></div></details></div></div>
+<section class="end" id="en" tabindex="-1" hidden></section>
+<section><h2>pH 변화</h2><svg id="plot" role="img" aria-label="시간에 따른 pH 그래프"></svg></section>
+<section><h2>처치 기록과 피드백</h2><ol id="log"></ol></section>
+</div>
+<div id="drill" role="tabpanel" aria-labelledby="t2" hidden><div class="two"><div class="abg"><h3 id="dh"></h3><dl id="da"></dl></div>
+<form class="q" id="qf"><fieldset><legend>1. 지금 가장 먼저 할 일은?</legend><label class="ch"><input type="radio" name="d" value="give" required>bivon 투여</label><label class="ch"><input type="radio" name="d" value="vent">환기 조정</label><label class="ch"><input type="radio" name="d" value="no">bivon 없이 원인 치료</label></fieldset>
+<label>2. 전체 결핍량 (mEq)<input type="number" id="q1" step="any" min="0" required inputmode="decimal"></label>
+<label>3. 절반 교정량, 재검 전 상한 (앰플)<input type="number" id="q2" step="any" min="0" required inputmode="decimal"></label>
+<label>4. 첫 투여 1 mEq/kg (앰플)<input type="number" id="q3" step="any" min="0" required inputmode="decimal"></label>
+<div><button class="go">채점</button> <button type="button" id="nx">다음 문제</button></div><p><small>2~4번은 투여하지 않는 상황이어도 계산 연습으로 풀어 보세요.</small></p><div class="res" id="rs" aria-live="polite"></div><p id="sc"></p></form></div></div>
+</main>
+<footer><div class="in"><p><b>연습에 쓰는 규칙.</b> pH가 7.2 이하일 때만 고려하고, PCO₂가 높으면 환기부터 본다. 결핍량은 0.3 × 체중 × |BE|, 재검 전 상한은 그 절반, 첫 투여는 약 1 mEq/kg이다. 10~15분 뒤 동맥혈 ABGA와 iCa로 다시 판단한다.</p>
+<p><b>모델의 한계.</b> pH는 Van Slyke 식과 Henderson–Hasselbalch 식으로 계산한다. 산 생성, 젖산 회복, CO₂·K·iCa·Na 변화는 교육용으로 단순화했고 회복 속도는 실제보다 빠르다. 젖산산증에서 bicarbonate가 생존을 늘린다는 근거는 부족하며, 중독은 이 연습에 없고, 고칼륨혈증 사례의 K 변화와 베타작용제·투석 효과도 단순화했다. 투석은 요청 뒤 약 45분에 시작하는 것으로 고정했다. 앰플 용량은 제품 라벨로 확인한다.</p></div></footer>
+<script>
+{
+//MODEL
+const hco=(ph,c)=>.0307*c*10**(ph-6.1);
+const phOf=(be,c)=>{let a=6.3,b=8;for(let i=0;i<50;i++){const m=(a+b)/2;.93*(hco(m,c)-24.4+14.83*(m-7.4))<be?a=m:b=m}return(a+b)/2};
+const cases=[
+{n:'출혈성 쇼크, 환기 부족',w:40,s:'골반 골절로 대량수혈 중. 삽관 상태이고 지혈 시술을 준비하고 있다.',be:-11,c:60,l:14,na:144,k:3.8,ca:3.6,d:[-1.5,-.5,1,2,2.5,2.5],ld:[0,-1,-2,-3,-3,-2],cl:.25,vx:2},
+{n:'출혈성 쇼크, 회복 중',w:70,s:'지혈이 끝났고 수혈 뒤 혈압과 소변량이 회복되고 있다. 삽관 상태.',be:-12,c:32,l:4.5,na:142,k:3.8,ca:4,d:[1.5,1.5,1.5,1.5,1,1],ld:[-.8,-.8,-.6,-.5,-.4,-.2],cl:.08,vx:1.6},
+{n:'패혈성 쇼크와 AKI 2기',w:60,s:'복막염 수술 직후. 승압제를 쓰고 있고 12시간째 핍뇨다. 삽관 상태.',be:-18,c:34,l:6,na:138,k:4.8,ca:4.2,d:[-1.5,-1,-.5,0,.5,1],ld:[.3,0,-.4,-.6,-.7,-.7],cl:.03,vx:1.4},
+{n:'심정지 후 ROSC 직후',w:50,s:'출혈로 심정지 뒤 방금 순환이 돌아왔다. 수혈 중이고 삽관 상태.',be:-20,c:56,l:16,na:143,k:4.4,ca:3.4,d:[-1,.5,2,3,3.5,3],ld:[-.5,-2,-3,-3.5,-3,-2],cl:.2,vx:1.8},
+{n:'심한 설사, 정상 음이온차 산증',w:55,s:'닷새째 설사로 HCO₃⁻를 잃었다. 의식은 명료하고 자발호흡 중이다.',be:-22,c:24,l:1.4,na:137,k:2.9,ca:4.5,d:[-.3,0,.2,.2,.3,.3],ld:[0,0,0,0,0,0],cl:0,sp:1},
+{n:'고칼륨혈증, AKI와 산증',w:65,s:'압궤손상 뒤 횡문근융해증과 핍뇨성 AKI. 심전도에 뾰족한 T파가 보이고 신장내과와 투석을 상의 중이다. 삽관 상태.',be:-16,c:30,l:2,na:136,k:6.8,ca:4.3,d:[-.5,0,.1,.2,.2,.2],ld:[0,0,0,0,0,0],kd:[.3,.3,.25,.2,.2,.2],cl:.05,vx:1.5,hk:1}];
+const start=c=>({t:0,be:c.be,c:c.c,l:c.l,na:c.na,k:c.k,ca:c.ca,ve:1,x:0,hd:0,ph:phOf(c.be,c.c)});
+const def=(w,be)=>.3*w*Math.max(0,-be);
+const step=(c,s,a,amp)=>{const D=a.n*amp,kg=D/c.w,i=s.t,r={...s,t:i+1,x:s.x+D},HD=s.hd>=2;
+ r.hd=s.hd?s.hd+1:(a.hd?1:0);
+ r.be=s.be+D/(.3*c.w)+c.d[i]+(HD?-s.be*.2:0);
+ if(!c.sp)r.ve=Math.min(c.vx,Math.max(.6,s.ve*(a.v>0?1.25:a.v<0?.8:1)));
+ r.c=(c.sp?Math.min(42,Math.max(14,c.c+(r.be-c.be)*.85)):c.c/r.ve)+kg*2;
+ r.l=Math.max(.8,s.l+c.ld[i]);r.na=s.na+D/(.55*c.w);r.k=Math.max(1.8,s.k-kg*.12+(c.hk?(a.k?-1.1:0)+(a.b?-.6:0)+(HD?(4-s.k)*.45:0):(a.k?.3:0))+(c.kd&&!HD?c.kd[i]:0));r.ca=Math.max(1.8,s.ca-kg*.12-c.cl+(a.ca?.5:0));
+ r.ph=phOf(r.be,r.c);return r};
+const policy=(c,s,amp)=>{const up=!c.sp&&s.c>45&&s.ve<c.vx-.01&&s.ph<7.35,dn=!c.sp&&s.ph>7.42&&s.c<48;
+ const give=(s.ph<=7.2||(c.hk&&s.k>=6&&s.ph<=7.3))&&!(s.c>50&&up);const m=Math.min(c.w,def(c.w,s.be)/2);
+ return{n:give?Math.max(1,Math.floor(m/amp+.01)):0,v:up?1:dn?-1:0,ca:c.hk?(s.k>=6||s.ca<4.2):s.ca<4.2,k:c.hk?(s.k>=5.5&&s.hd<2):s.k<3.5,b:c.hk&&s.k>=5.5&&s.hd<2,hd:c.hk&&s.k>=6&&!s.hd}};
+const judge=(c,s,a,amp)=>{const D=a.n*amp,half=def(c.w,s.be)/2,o=[],can=!c.sp&&s.ve<c.vx-.01;const add=(g,t)=>o.push([g,t]);
+ if(D&&s.ph>7.2&&!(c.hk&&s.k>=6))add(0,`pH ${s.ph.toFixed(2)}에서는 bivon이 필요하지 않았어요. 원인 치료를 이어 가면 됩니다.`);
+ if(!D&&s.ph>7.2&&!(c.hk&&s.k>=6))add(1,'pH가 7.2보다 높아 bivon을 주지 않은 판단이 맞아요.');
+ if(s.c>50&&s.ph<7.35&&can)a.v>0?add(1,`PCO₂ ${s.c.toFixed(0)}을 보고 환기를 올렸어요.`):add(0,`PCO₂가 ${s.c.toFixed(0)}이에요. 환기를 먼저 올려야 해요. bivon은 CO₂를 더 만듭니다.`);
+ if(D&&s.ph<=7.2){if(D>half+amp*.5)add(0,`${D} mEq는 절반 교정량 ${half.toFixed(0)} mEq를 넘어요.`);else if(D>c.w+amp*.5)add(0,`상한 안이지만 ${(D/c.w).toFixed(1)} mEq/kg예요. 1 mEq/kg 정도로 나눠 주고 재검하세요.`);else if(s.c>50&&can&&a.v<=0)add(0,'용량은 적절하지만 순서가 바뀌었어요.');else add(1,`${(D/c.w).toFixed(1)} mEq/kg로 나눠 준 용량이 적절해요.`)}
+ if(!D&&s.ph<=7.2&&!(s.c>50&&can))add(0,'pH가 7.2 이하이고 환기로 더 얻을 것이 적어요. 1 mEq/kg 투여를 고려할 수 있어요.');
+ if(s.ca<4)a.ca?add(1,'낮은 iCa를 보충했어요. bivon과 다른 라인으로 줘야 침전하지 않아요.'):add(0,`iCa ${s.ca.toFixed(1)} mg/dL를 보충하지 않았어요.`);
+ if(!c.hk&&s.k<3.5)a.k?add(1,'bivon으로 더 떨어질 수 있는 K를 보충했어요.'):add(0,`K ${s.k.toFixed(1)}인데 보충하지 않았어요. bivon은 K를 더 낮춰요.`);
+ if(!c.hk&&s.k>=5&&a.k)add(0,`K ${s.k.toFixed(1)}에서 KCl은 위험해요.`);
+ if(c.hk){if(s.k>=6)a.ca?add(1,'칼슘으로 심근막을 먼저 안정시켰어요. 원내에는 calcium gluconate 10%만 있어요. K를 낮추지는 않습니다.'):add(0,`K ${s.k.toFixed(1)}에 심전도 변화가 있어요. 칼슘부터 주고 나머지를 이어가세요.`);
+ if(s.k>=5.5&&s.hd<2)a.k?add(1,'인슐린과 포도당으로 K를 세포 안으로 옮겼어요. 저혈당을 감시하세요.'):add(0,`K ${s.k.toFixed(1)}을 실제로 낮추는 건 인슐린과 포도당이에요. bivon의 K 강하 효과는 약합니다.`);
+ if(s.k<4.5&&(a.k||a.b))add(0,`K ${s.k.toFixed(1)}까지 내려왔어요. 더 밀어 넣으면 저칼륨과 저혈당 위험이 있어요.`);
+ if(s.k>=5.5&&s.hd<2)a.b?add(1,'살부타몰 네불라이저를 같이 썼어요. 인슐린과 더해져 K를 더 낮춰요. 빈맥과 떨림이 생길 수 있어요.'):add(0,'살부타몰 네불라이저를 같이 쓰면 K가 더 내려가요. 인슐린과 기전이 달라 더해집니다.');
+ if(s.hd>=2&&(a.k||a.b))add(0,'투석으로 K를 빼내는 중이에요. 세포 안으로 더 밀어 넣으면 저칼륨으로 갑니다.');
+ if(!s.hd)a.hd?add(1,'투석을 요청했어요. 도관과 기계 준비에 시간이 걸리니 빠를수록 좋아요.'):s.k>=6&&add(0,'핍뇨성 AKI예요. 세포 안으로 옮기는 처치는 효과가 사라지면 K가 다시 올라요. 몸에서 빼내려면 투석을 지금 요청해야 해요.');
+ if(s.k>=6&&!D&&s.ph<=7.2)add(0,'산증과 고칼륨이 겹치고 AKI가 있어요. 여기서는 bivon을 쓸 근거가 있습니다.')}
+ if(a.v>0&&(s.c<35||s.ph>7.45))add(0,'PCO₂가 이미 낮거나 알칼리증이에요. 환기를 올릴 이유가 없어요.');
+ if(!c.sp&&s.ph>7.45&&s.c<45&&a.v<0)add(1,'알칼리증에서 과한 환기를 줄였어요. ICP 상승이 의심되면 이렇게 하면 안 됩니다.');
+ if(a.v<0&&s.ph<7.3)add(0,'산증에서 환기를 줄이면 pH가 더 떨어져요.');
+ return o};
+//END
+const $=i=>document.getElementById(i),N=6;let ci=0,H=[],L=[],n=0,amp=20,P=null,ok=0,all=0,done=false;
+const save=()=>{try{localStorage.bivonTrainer=JSON.stringify({amp,ci})}catch{}};
+try{const z=JSON.parse(localStorage.bivonTrainer||'{}');if(z.amp>=5&&z.amp<=100)amp=z.amp;if(cases[z.ci])ci=z.ci}catch{}
+$('amp').value=amp;$('cs').innerHTML=cases.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
+$('tr').innerHTML=Array.from({length:10},(_,i)=>`<button type="button" data-n="${i+1}" aria-label="${i+1}앰플"><svg viewBox="0 0 40 112" aria-hidden="true"><path class="lq" d="M7 58h26v44q0 5-5 5H12q-5 0-5-5z"/><path class="gl" style="fill:none" d="M16 4h8q3 0 3 5l-2 20q0 5 4 8 5 4 5 10v55q0 6-6 6H12q-6 0-6-6V47q0-6 5-10 4-3 4-8L13 9q0-5 3-5z"/><path d="M15 29h10" stroke="#a80f2c" stroke-width="3"/><path d="M11 50v42" stroke="#fff" stroke-width="3" opacity=".7"/></svg>${i+1}</button>`).join('');
+const cell=(k,v,u,b,g)=>`<div${g?' class="big"':''}><dt>${k}</dt><dd${b?' class="bad"':''}>${v} <small>${u}</small></dd></div>`;
+const abg=s=>cell('pH',s.ph.toFixed(2),'',s.ph<=7.2||s.ph>7.45,1)+cell('PCO₂',s.c.toFixed(0),'mmHg',s.c>50)+cell('HCO₃⁻',hco(s.ph,s.c).toFixed(1),'mmol/L')+cell('BE',s.be.toFixed(1),'mmol/L');
+const hint=(w,be)=>{const d=def(w,be);return`<p>0.3 × ${w} × ${Math.max(0,-be).toFixed(1)} = <b>${d.toFixed(0)} mEq</b><br>÷ 2 = <b>${(d/2).toFixed(0)} mEq</b> = ${(d/2/amp).toFixed(1)}앰플 (재검 전 상한)<br>첫 투여 1 mEq/kg = ${w} mEq = ${(w/amp).toFixed(1)}앰플</p>`};
+const ref=()=>{const c=cases[ci],r=[start(c)];while(r.length<=N)r.push(step(c,r.at(-1),policy(c,r.at(-1),amp),amp));return r};
+const pick=k=>{n=k;for(const b of $('tr').children){const on=+b.dataset.n<=n;b.classList.toggle('on',on);b.setAttribute('aria-pressed',+b.dataset.n===n)}$('ds').textContent=`${n}앰플, ${n*amp} mEq`};
+const draw=()=>{const v=$('plot'),W=v.clientWidth,h=250;if(!W)return;const R=done?ref():[],a=[...H,...R].map(s=>s.ph),lo=Math.min(7,...a)-.05,hi=Math.max(7.5,...a)+.05,X=t=>44+t*(W-66)/N,Y=p=>14+(hi-p)/(hi-lo)*(h-48);
+ const ln=(q,col,da)=>`<polyline points="${q.map(s=>X(s.t)+','+Y(s.ph)).join(' ')}" fill="none" stroke="${col}" stroke-width="3" ${da?'stroke-dasharray="6 6"':''}/>`;
+ let o=`<rect x="44" y="${Y(7.45)}" width="${W-66}" height="${Y(7.2)-Y(7.45)}" fill="var(--glass)"/>`;
+ for(const p of[7.2,7.45])o+=`<text x="38" y="${Y(p)+5}" text-anchor="end" font-size="13" fill="var(--soft)">${p.toFixed(2)}</text>`;
+ for(let t=0;t<=N;t++)o+=`<text x="${X(t)}" y="${h-8}" text-anchor="middle" font-size="13" fill="var(--soft)">${t*15}분</text>`;
+ if(R.length)o+=ln(R,'var(--blue)',1);
+ o+=ln(H,'var(--act)')+H.map((s,i)=>`<circle cx="${X(s.t)}" cy="${Y(s.ph)}" r="5" fill="var(--act)"/>`+(L[i]?.a.n?`<text x="${X(s.t)+(i?0:8)}" y="${Y(s.ph)-11}" text-anchor="${i?'middle':'start'}" font-size="13" font-weight="700" fill="var(--ink)">${L[i].a.n}앰플</text>`:'')).join('');
+ v.setAttribute('viewBox',`0 0 ${W} ${h}`);v.innerHTML=o};
+const show=()=>{const c=cases[ci],s=H.at(-1);done=s.t>=N;$('cs').value=ci;$('ti').textContent=`${c.n}, ${c.w} kg`;$('st').textContent=c.s;$('tm').textContent=s.t?`${s.t*15}분 뒤 ABGA`:'첫 ABGA';
+ $('ab').innerHTML=abg(s)+cell('젖산',s.l.toFixed(1),'mmol/L',s.l>4)+cell('K',s.k.toFixed(1),'mmol/L',s.k<3.5||s.k>5.5)+cell('Na',s.na.toFixed(0),'mmol/L',s.na>150)+cell('iCa',s.ca.toFixed(1),'mg/dL',s.ca<4)+cell('누적 bivon',s.x.toFixed(0),'mEq')+cell('체중당',(s.x/c.w).toFixed(1),'mEq/kg',s.x/c.w>4);
+ $('hi').innerHTML=hint(c.w,s.be)+(c.hk?'<p>고칼륨혈증에서 bivon은 보조예요. 칼슘, 인슐린과 포도당, 그리고 K 제거(투석)가 중심입니다.</p>':'');$('kl').textContent=c.hk?'인슐린 10U + 50% 포도당':'KCl 보충';$('bw').hidden=$('hw').hidden=$('hs').hidden=!c.hk;$('bt').checked=$('hd').checked=false;$('hd').disabled=!!s.hd;$('hs').firstChild.textContent=s.hd>=2?'투석 진행 중. K를 몸에서 빼내고 있어요.':s.hd?'투석 준비 중. 요청 뒤 약 45분 걸려요.':'투석은 아직 요청하지 않았어요.';$('act').hidden=done;$('vf').disabled=!!c.sp;$('vf').firstChild.textContent=c.sp?'환기 (자발호흡이라 조절하지 않음)':'환기';document.querySelector('[name=v][value="0"]').checked=true;$('ca').checked=$('kc').checked=false;$('un').disabled=H.length<2;pick(0);
+ $('log').innerHTML=L.map((l,i)=>`<li><b>${i*15}분: bivon ${l.a.n}앰플${l.a.v>0?', 환기 올림':l.a.v<0?', 환기 줄임':''}${l.a.ca?', 칼슘':''}${l.a.b?', 살부타몰':''}${l.a.hd?', 투석 요청':''}${l.a.k?(cases[ci].hk?', 인슐린+포도당':', KCl'):''}</b><br>pH ${H[i].ph.toFixed(2)}에서 ${H[i+1].ph.toFixed(2)}로<ul>${l.f.map(([g,t])=>`<li${g?'':' class="bad"'}>${g?'좋음':'다시 보기'}: ${t}</li>`).join('')||'<li>특별히 지적할 점이 없어요.</li>'}</ul></li>`).reverse().join('')||'<li>아직 처치하지 않았어요. 첫 ABGA를 보고 앰플 수와 환기를 정해 보세요.</li>';
+ const e=$('en');e.hidden=!done;if(done){const R=ref(),r=R.at(-1),bad=L.flatMap(l=>l.f).filter(f=>!f[0]).length,mx=Math.max(...H.map(q=>q.ph));e.innerHTML=`<h2>${mx>7.45?'과교정됐어요':s.ph<=7.2?'산증이 남았어요':'과교정 없이 마쳤어요'}</h2><div class="nums"><div><b>${s.ph.toFixed(2)}</b>마지막 pH</div><div><b>${mx.toFixed(2)}</b>가장 높은 pH</div><div><b>${(s.x/c.w).toFixed(1)}</b>누적 mEq/kg</div>${c.hk?`<div><b>${s.k.toFixed(1)}</b>마지막 K</div>`:''}<div><b>${bad}</b>다시 볼 판단</div></div><p>연습 규칙대로 하면 누적 ${(r.x/c.w).toFixed(1)} mEq/kg, 마지막 pH ${r.ph.toFixed(2)}예요. 아래 그래프의 파란 점선입니다.${c.l>10?' 젖산이 높게 시작한 사례라 회복하면서 HCO₃⁻가 저절로 올라요. 초반에 많이 줄수록 나중에 과교정됩니다.':''}</p><button class="go" id="ag">같은 사례 다시</button> <button id="nc">다음 사례</button> <button id="ub">마지막 단계 되돌리기</button>`;$('ag').onclick=reset;$('nc').onclick=()=>{ci=(ci+1)%cases.length;save();reset()};$('ub').onclick=undo}
+ draw()};
+const reset=()=>{H=[start(cases[ci])];L=[];show()},undo=()=>{if(H.length>1){H.pop();L.pop();show()}};
+const dq=s=>s.ph>7.2?'no':s.c>50?'vent':'give';
+const fresh=()=>{let s,w;do{w=35+Math.floor(Math.random()*12)*5;const be=-(5+Math.round(Math.random()*170)/10),c=26+Math.floor(Math.random()*40);s={w,be,c,ph:phOf(be,c)}}while(s.ph<6.9||Math.abs(s.ph-7.2)<.025||(s.c>43&&s.c<54)||Math.random()<(s.ph>7.2?.5:0));P=s;$('qf').reset();$('rs').innerHTML='';$('dh').textContent=`삽관 환자, ${w} kg`;$('da').innerHTML=abg(s);P.done=0};
+$('qf').onsubmit=e=>{e.preventDefault();const d=def(P.w,P.be),g=document.querySelector('[name=d]:checked').value,A=dq(P),r=[g===A,Math.abs($('q1').value-d)<=Math.max(3,d*.05),Math.abs($('q2').value-d/2/amp)<=.5,Math.abs($('q3').value-P.w/amp)<=.5];
+ const why={no:'pH가 7.2보다 높아 bivon 없이 원인을 치료해요.',vent:`PCO₂ ${P.c}이 높아 환기부터 조정해요.`,give:'pH가 7.2 이하이고 PCO₂가 높지 않아 투여를 고려해요.'}[A];
+ $('rs').innerHTML=`<p>${r.map((x,i)=>`<b${x?'':' class="bad"'}>${i+1}번 ${x?'맞음':'틀림'}</b>`).join(', ')}</p><p>${why}</p>${hint(P.w,P.be)}`;if(!P.done){P.done=1;all++;if(r.every(Boolean))ok++}$('sc').textContent=`첫 시도에 모두 맞힌 문제 ${ok} / ${all}`};
+$('nx').onclick=fresh;$('tr').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.n===n?n-1:+b.dataset.n)};$('zero').onclick=()=>pick(0);
+$('go').onclick=()=>{const c=cases[ci],s=H.at(-1),a={n,v:c.sp?0:+document.querySelector('[name=v]:checked').value,ca:$('ca').checked,k:$('kc').checked,b:$('bt').checked,hd:$('hd').checked&&!$('hd').disabled};L.push({a,f:judge(c,s,a,amp)});H.push(step(c,s,a,amp));show();if(done)$('en').focus()};
+$('un').onclick=undo;$('re').onclick=()=>$('drill').hidden?reset():(ok=all=0,$('sc').textContent='',fresh());$('cs').onchange=e=>{ci=+e.target.value;save();reset()};
+$('amp').onchange=e=>{const v=+e.target.value;if(v>=5&&v<=100){amp=v;save();reset();fresh()}else e.target.value=amp};
+const tab=k=>{$('sim').hidden=k;$('drill').hidden=!k;$('cl').hidden=!!k;$('t1').setAttribute('aria-selected',!k);$('t2').setAttribute('aria-selected',!!k);if(!k)draw()};$('t1').onclick=()=>tab(0);$('t2').onclick=()=>tab(1);
+reset();fresh();const ro=new ResizeObserver(draw);ro.observe($('plot'));
+}
+</script></body></html>
