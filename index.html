@@ -65,7 +65,7 @@ footer{border-top:1px solid var(--line);padding-block:18px 32px;font-size:14px;c
 <p><b>모델의 한계.</b> pH는 Van Slyke 식과 Henderson–Hasselbalch 식으로 계산한다. 산 생성, 젖산 회복, CO₂·K·iCa·Na 변화는 교육용으로 단순화했고 회복 속도는 실제보다 빠르다. 젖산산증에서 bicarbonate가 생존을 늘린다는 근거는 부족하며, 중독은 이 연습에 없고, 고칼륨혈증 사례의 K 변화와 베타작용제·투석 효과도 단순화했다. 투석은 요청 뒤 약 45분에 시작하는 것으로 고정했다. 앰플 용량은 제품 라벨로 확인한다.</p></div></footer>
 <script>
 {
-//MODEL
+//MODEL (ca는 내부에서 mg/dL, 화면에는 ÷4 해서 mmol/L로 표시)
 const hco=(ph,c)=>.0307*c*10**(ph-6.1);
 const phOf=(be,c)=>{let a=6.3,b=8;for(let i=0;i<50;i++){const m=(a+b)/2;.93*(hco(m,c)-24.4+14.83*(m-7.4))<be?a=m:b=m}return(a+b)/2};
 const cases=[
@@ -93,7 +93,7 @@ const judge=(c,s,a,amp)=>{const D=a.n*amp,half=def(c.w,s.be)/2,o=[],can=!c.sp&&s
  if(s.c>50&&s.ph<7.35&&can)a.v>0?add(1,`PCO₂ ${s.c.toFixed(0)}을 보고 환기를 올렸어요.`):add(0,`PCO₂가 ${s.c.toFixed(0)}이에요. 환기를 먼저 올려야 해요. bivon은 CO₂를 더 만듭니다.`);
  if(D&&s.ph<=7.2){if(D>half+amp*.5)add(0,`${D} mEq는 절반 교정량 ${half.toFixed(0)} mEq를 넘어요.`);else if(D>c.w+amp*.5)add(0,`상한 안이지만 ${(D/c.w).toFixed(1)} mEq/kg예요. 1 mEq/kg 정도로 나눠 주고 재검하세요.`);else if(s.c>50&&can&&a.v<=0)add(0,'용량은 적절하지만 순서가 바뀌었어요.');else add(1,`${(D/c.w).toFixed(1)} mEq/kg로 나눠 준 용량이 적절해요.`)}
  if(!D&&s.ph<=7.2&&!(s.c>50&&can))add(0,'pH가 7.2 이하이고 환기로 더 얻을 것이 적어요. 1 mEq/kg 투여를 고려할 수 있어요.');
- if(s.ca<4)a.ca?add(1,'낮은 iCa를 보충했어요. bivon과 다른 라인으로 줘야 침전하지 않아요.'):add(0,`iCa ${s.ca.toFixed(1)} mg/dL를 보충하지 않았어요.`);
+ if(s.ca<4)a.ca?add(1,'낮은 iCa를 보충했어요. bivon과 다른 라인으로 줘야 침전하지 않아요.'):add(0,`iCa ${(s.ca/4).toFixed(2)} mmol/L를 보충하지 않았어요.`);
  if(!c.hk&&s.k<3.5)a.k?add(1,'bivon으로 더 떨어질 수 있는 K를 보충했어요.'):add(0,`K ${s.k.toFixed(1)}인데 보충하지 않았어요. bivon은 K를 더 낮춰요.`);
  if(!c.hk&&s.k>=5&&a.k)add(0,`K ${s.k.toFixed(1)}에서 KCl은 위험해요.`);
  if(c.hk){if(s.k>=6)a.ca?add(1,'칼슘으로 심근막을 먼저 안정시켰어요. 원내에는 calcium gluconate 10%만 있어요. K를 낮추지는 않습니다.'):add(0,`K ${s.k.toFixed(1)}에 심전도 변화가 있어요. 칼슘부터 주고 나머지를 이어가세요.`);
@@ -127,7 +127,7 @@ const draw=()=>{const v=$('plot'),W=v.clientWidth,h=250;if(!W)return;const R=don
  o+=ln(H,'var(--act)')+H.map((s,i)=>`<circle cx="${X(s.t)}" cy="${Y(s.ph)}" r="5" fill="var(--act)"/>`+(L[i]?.a.n?`<text x="${X(s.t)+(i?0:8)}" y="${Y(s.ph)-11}" text-anchor="${i?'middle':'start'}" font-size="13" font-weight="700" fill="var(--ink)">${L[i].a.n}앰플</text>`:'')).join('');
  v.setAttribute('viewBox',`0 0 ${W} ${h}`);v.innerHTML=o};
 const show=()=>{const c=cases[ci],s=H.at(-1);done=s.t>=N;$('cs').value=ci;$('ti').textContent=`${c.n}, ${c.w} kg`;$('st').textContent=c.s;$('tm').textContent=s.t?`${s.t*15}분 뒤 ABGA`:'첫 ABGA';
- $('ab').innerHTML=abg(s)+cell('젖산',s.l.toFixed(1),'mmol/L',s.l>4)+cell('K',s.k.toFixed(1),'mmol/L',s.k<3.5||s.k>5.5)+cell('Na',s.na.toFixed(0),'mmol/L',s.na>150)+cell('iCa',s.ca.toFixed(1),'mg/dL',s.ca<4)+cell('누적 bivon',s.x.toFixed(0),'mEq')+cell('체중당',(s.x/c.w).toFixed(1),'mEq/kg',s.x/c.w>4);
+ $('ab').innerHTML=abg(s)+cell('젖산',s.l.toFixed(1),'mmol/L',s.l>4)+cell('K',s.k.toFixed(1),'mmol/L',s.k<3.5||s.k>5.5)+cell('Na',s.na.toFixed(0),'mmol/L',s.na>150)+cell('iCa',(s.ca/4).toFixed(2),'mmol/L',s.ca<4)+cell('누적 bivon',s.x.toFixed(0),'mEq')+cell('체중당',(s.x/c.w).toFixed(1),'mEq/kg',s.x/c.w>4);
  $('hi').innerHTML=hint(c.w,s.be)+(c.hk?'<p>고칼륨혈증에서 bivon은 보조예요. 칼슘, 인슐린과 포도당, 그리고 K 제거(투석)가 중심입니다.</p>':'');$('kl').textContent=c.hk?'인슐린 10U + 50% 포도당':'KCl 보충';$('bw').hidden=$('hw').hidden=$('hs').hidden=!c.hk;$('bt').checked=$('hd').checked=false;$('hd').disabled=!!s.hd;$('hs').firstChild.textContent=s.hd>=2?'투석 진행 중. K를 몸에서 빼내고 있어요.':s.hd?'투석 준비 중. 요청 뒤 약 45분 걸려요.':'투석은 아직 요청하지 않았어요.';$('act').hidden=done;$('vf').disabled=!!c.sp;$('vf').firstChild.textContent=c.sp?'환기 (자발호흡이라 조절하지 않음)':'환기';document.querySelector('[name=v][value="0"]').checked=true;$('ca').checked=$('kc').checked=false;$('un').disabled=H.length<2;pick(0);
  $('log').innerHTML=L.map((l,i)=>`<li><b>${i*15}분: bivon ${l.a.n}앰플${l.a.v>0?', 환기 올림':l.a.v<0?', 환기 줄임':''}${l.a.ca?', 칼슘':''}${l.a.b?', 살부타몰':''}${l.a.hd?', 투석 요청':''}${l.a.k?(cases[ci].hk?', 인슐린+포도당':', KCl'):''}</b><br>pH ${H[i].ph.toFixed(2)}에서 ${H[i+1].ph.toFixed(2)}로<ul>${l.f.map(([g,t])=>`<li${g?'':' class="bad"'}>${g?'좋음':'다시 보기'}: ${t}</li>`).join('')||'<li>특별히 지적할 점이 없어요.</li>'}</ul></li>`).reverse().join('')||'<li>아직 처치하지 않았어요. 첫 ABGA를 보고 앰플 수와 환기를 정해 보세요.</li>';
  const e=$('en');e.hidden=!done;if(done){const R=ref(),r=R.at(-1),bad=L.flatMap(l=>l.f).filter(f=>!f[0]).length,mx=Math.max(...H.map(q=>q.ph));e.innerHTML=`<h2>${mx>7.45?'과교정됐어요':s.ph<=7.2?'산증이 남았어요':'과교정 없이 마쳤어요'}</h2><div class="nums"><div><b>${s.ph.toFixed(2)}</b>마지막 pH</div><div><b>${mx.toFixed(2)}</b>가장 높은 pH</div><div><b>${(s.x/c.w).toFixed(1)}</b>누적 mEq/kg</div>${c.hk?`<div><b>${s.k.toFixed(1)}</b>마지막 K</div>`:''}<div><b>${bad}</b>다시 볼 판단</div></div><p>연습 규칙대로 하면 누적 ${(r.x/c.w).toFixed(1)} mEq/kg, 마지막 pH ${r.ph.toFixed(2)}예요. 아래 그래프의 파란 점선입니다.${c.l>10?' 젖산이 높게 시작한 사례라 회복하면서 HCO₃⁻가 저절로 올라요. 초반에 많이 줄수록 나중에 과교정됩니다.':''}</p><button class="go" id="ag">같은 사례 다시</button> <button id="nc">다음 사례</button> <button id="ub">마지막 단계 되돌리기</button>`;$('ag').onclick=reset;$('nc').onclick=()=>{ci=(ci+1)%cases.length;save();reset()};$('ub').onclick=undo}
